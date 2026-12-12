@@ -1,0 +1,25 @@
+services:
+  redis-primary:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    command: ["redis-server", "--appendonly", "yes"]
+  redis-replica:
+    image: redis:7-alpine
+    ports: ["6380:6379"]
+    command: ["redis-server", "--appendonly", "yes", "--replicaof", "redis-primary", "6379"]
+    depends_on: [redis-primary]
+  sentinel-1:
+    image: redis:7-alpine
+    ports: ["26379:26379"]
+    volumes: ["./sentinel.conf:/etc/redis/sentinel.conf"]
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+  sentinel-2:
+    image: redis:7-alpine
+    ports: ["26380:26379"]
+    volumes: ["./sentinel.conf:/etc/redis/sentinel.conf"]
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+  sentinel-3:
+    image: redis:7-alpine
+    ports: ["26381:26379"]
+    volumes: ["./sentinel.conf:/etc/redis/sentinel.conf"]
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
